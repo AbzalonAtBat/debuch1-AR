@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Mon Premier Projet AR</title>
+    <script src="https://cdn.jsdelivr.net/gh/aframevr/aframe@1c2407b26c61958baa93967b5412487cd94b290b/dist/aframe-master.min.js"></script>
+    <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar-nft.js"></script>
+    
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+        }
+        
+        .arjs-loader {
+            height: 100%;
+            width: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .arjs-loader div {
+            text-align: center;
+            font-size: 1.25em;
+            color: white;
+        }
+        
+        .instructions {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: Arial, sans-serif;
+            z-index: 1000;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Loader pendant le chargement -->
+    <div class="arjs-loader">
+        <div>
+            <p>Chargement de l'expérience AR...</p>
+            <p>Pointez votre caméra vers l'image marker</p>
+        </div>
+    </div>
+
+    <!-- Instructions -->
+    <div class="instructions">
+        📱 Pointez votre caméra vers l'image<br>
+        🎯 Maintenez stable pour voir le contenu 3D
+    </div>
+
+    <!-- Scène A-Frame avec AR.js -->
+    <a-scene
+        vr-mode-ui="enabled: false;"
+        renderer="logarithmicDepthBuffer: true; precision: medium;"
+        embedded
+        arjs="trackingMethod: best; sourceType: webcam; debugUIEnabled: false;">
+        
+        <!-- Caméra AR -->
+        <a-entity camera></a-entity>
+
+        <!-- Marker NFT (Natural Feature Tracking) -->
+        <a-nft
+            type="nft"
+            url="markers/debuch1"
+            smooth="true"
+            smoothCount="10"
+            smoothTolerance=".01"
+            smoothThreshold="5">
+            
+            <!-- Contenu 3D qui apparaîtra sur le marker -->
+            
+            <!-- Option 1 : Boîte 3D simple -->
+            <a-box 
+                position="0 0.5 0" 
+                rotation="0 45 0" 
+                scale="0.5 0.5 0.5"
+                color="#4CC3D9"
+                animation="property: rotation; to: 0 405 0; loop: true; dur: 10000; easing: linear">
+            </a-box>
+            
+            <!-- Option 2 : Texte 3D -->
+            <a-text
+                value="Hello AR!"
+                position="0 1.5 0"
+                scale="2 2 2"
+                align="center"
+                color="#FFC65D">
+            </a-text>
+            
+            <!-- Option 3 : Modèle 3D (décommentez et remplacez par votre fichier) -->
+            <!--
+            <a-entity
+                gltf-model="url(assets/votre-modele.glb)"
+                scale="0.5 0.5 0.5"
+                position="0 0 0"
+                rotation="0 0 0"
+                animation="property: rotation; to: 0 360 0; loop: true; dur: 10000">
+            </a-entity>
+            -->
+        </a-nft>
+    </a-scene>
+
+    <script>
+        // Cacher le loader une fois que tout est chargé
+        window.addEventListener('load', function() {
+            const loader = document.querySelector('.arjs-loader');
+            setTimeout(function() {
+                loader.style.display = 'none';
+            }, 2000);
+        });
+        
+        // Logs pour le debug
+        AFRAME.registerComponent('marker-handler', {
+            init: function() {
+                this.el.addEventListener('markerFound', function() {
+                    console.log('✅ Marker détecté !');
+                });
+                
+                this.el.addEventListener('markerLost', function() {
+                    console.log('❌ Marker perdu');
+                });
+            }
+        });
+    </script>
+</body>
+</html>
